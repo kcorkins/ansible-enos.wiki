@@ -50,3 +50,39 @@ fatal: [172.70.70.20]: FAILED! => {"changed": false, "failed": true, "msg": "Dev
 - what if I extend the timeout value in the call from enos_command.py?  
   - will that force all commands to take longer?  
   - I increased it to 5, I got 6100 lines  
+
+
+# Check for Error code  
+```
+def checkOutputForError(output):
+    retVal = ""
+    index = output.lower().find("error")
+    startIndex = index+6
+    if(index == -1):
+        index = output.lower().find("invalid")
+        startIndex = index+8
+        if(index == -1):
+            index = output.lower().find("incorrect")
+            startIndex = index+9
+            if(index == -1):
+                index = output.lower().find("failure")
+                startIndex = index+8
+                if(index == -1):
+                    return None
+    
+    endIndex = startIndex+3
+    errorCode = output[startIndex:endIndex]
+    result = errorCode.isdigit()
+    if(result != True):
+        return "Device returned an Error. Please check Results for more information"
+
+    errorFile = "dictionary/ErrorCodes.lvo"
+    with open(errorFile, 'r') as f:
+        for line in f:
+            if('=' in line):
+                data = line.split('=')
+                if(data[0].strip() == errorCode):
+                    errorString = data[1].strip()
+                    return errorString
+    return "Error Code Not Found"
+```
